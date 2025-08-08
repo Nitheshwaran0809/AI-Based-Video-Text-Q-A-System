@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q&A - Ask Anything</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .bg-decoration {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .bg-decoration:nth-child(1) {
+            width: 150px;
+            height: 150px;
+            background: #ff6b6b;
+            top: 15%;
+            left: 15%;
+            animation-delay: 0s;
+        }
+
+        .bg-decoration:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            background: #4ecdc4;
+            top: 60%;
+            right: 10%;
+            animation-delay: 3s;
+        }
+
+        .bg-decoration:nth-child(3) {
+            width: 80px;
+            height: 80px;
+            background: #ffe66d;
+            bottom: 25%;
+            left: 25%;
+            animation-delay: 6s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .logo {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #ffe66d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: white;
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .qa-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideUp 0.8s ease-out 0.2s both;
+            margin-bottom: 30px;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .file-info {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8f2ff 100%);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border-left: 5px solid #4ecdc4;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .file-icon {
+            font-size: 2rem;
+            color: #4ecdc4;
+        }
+
+        .file-details h3 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .filename {
+            color: #4ecdc4;
+            font-weight: 700;
+            font-size: 1.1rem;
+            word-break: break-all;
+        }
+
+        .qa-title {
+            color: #333;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .question-section {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            background: #fafafa;
+            transition: all 0.3s ease;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .submit-btn.loading {
+            background: linear-gradient(45deg, #999, #777);
+        }
+
+        .answer-section {
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+            border-left: 5px solid #28a745;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .answer-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .answer-icon {
+            width: 40px;
+            height: 40px;
+            background: #28a745;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .answer-title {
+            color: #28a745;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .answer-content {
+            color: #333;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            margin-left: 52px;
+        }
+
+        .quick-questions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .quick-question {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .quick-question:hover {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .quick-question-label {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .qa-card {
+                padding: 25px 20px;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .qa-title {
+                font-size: 1.6rem;
+            }
+            
+            .quick-questions {
+                grid-template-columns: 1fr;
+            }
+            
+            .answer-content {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background decorations -->
+    <div class="bg-decoration"></div>
+    <div class="bg-decoration"></div>
+    <div class="bg-decoration"></div>
+
+    <div class="container">
+        <a href="/" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Upload
+        </a>
+
+        <div class="header">
+            <h1 class="logo">Ask Anything</h1>
+            <p class="tagline">Intelligent Q&A for Your Content</p>
+        </div>
+
+        <div class="qa-card">
+            <div class="file-info">
+                <div class="file-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="file-details">
+                    <h3>Currently Analyzing:</h3>
+                    <div class="filename">{{ filename }}</div>
+                </div>
+            </div>
+
+            <h2 class="qa-title">What would you like to know?</h2>
+
+            <form method="POST" id="qaForm">
+                <div class="question-section">
+                    <label for="question" class="form-label">
+                        <i class="fas fa-question-circle"></i> Your Question:
+                    </label>
+                    <textarea 
+                        name="question" 
+                        id="question"
+                        class="question-input" 
+                        placeholder="Ask me anything about your uploaded content... For example: 'What are the main points discussed?' or 'Can you summarize the key findings?'"
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span class="loading-spinner" id="loadingSpinner"></span>
+                    <i class="fas fa-paper-plane" id="submitIcon"></i>
+                    <span id="submitText">Get Answer</span>
+                </button>
+            </form>
+            {% if display_content %}
+<div class="qa-card">
+    <div class="answer-section">
+        <div class="answer-header">
+            <div class="answer-icon">
+                <i class="fas fa-video"></i>
+            </div>
+            <h3 class="answer-title">Transcript</h3>
+        </div>
+        <div class="answer-content">
+            {{ display_content|safe }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+            <div class="quick-questions">
+                <div class="quick-question" onclick="setQuestion('What are the main topics covered in this content?')">
+                    <span class="quick-question-label">Quick Ask:</span>
+                    What are the main topics covered?
+                </div>
+                <div class="quick-question" onclick="setQuestion('Can you provide a summary of the key points?')">
+                    <span class="quick-question-label">Quick Ask:</span>
+                    Summarize the key points
+                </div>
+                <div class="quick-question" onclick="setQuestion('What are the most important takeaways?')">
+                    <span class="quick-question-label">Quick Ask:</span>
+                    What are the important takeaways?
+                </div>
+                <div class="quick-question" onclick="setQuestion('Are there any specific details I should know about?')">
+                    <span class="quick-question-label">Quick Ask:</span>
+                    Any specific details to note?
+                </div>
+            </div>
+        </div>
+
+        {% if answer %}
+        <div class="qa-card">
+            <div class="answer-section">
+                <div class="answer-header">
+                    <div class="answer-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="answer-title">AI Response</h3>
+                </div>
+                <div class="answer-content">
+    {{ answer | safe }}
+</div>
+
+
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Set question from quick questions
+        function setQuestion(questionText) {
+            document.getElementById('question').value = questionText;
+            document.getElementById('question').focus();
+        }
+
+        // Form submission with loading state
+        document.getElementById('qaForm').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            const submitIcon = document.getElementById('submitIcon');
+            const submitText = document.getElementById('submitText');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+            submitIcon.style.display = 'none';
+            loadingSpinner.style.display = 'inline-block';
+            submitText.textContent = 'Analyzing...';
+        });
+
+        // Auto-resize textarea
+        const textarea = document.getElementById('question');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        });
+
+        // Add floating particles
+        function createFloatingParticle() {
+            const particle = document.createElement('div');
+            particle.style.cssText = `
+                position: absolute;
+                width: ${Math.random() * 6 + 2}px;
+                height: ${Math.random() * 6 + 2}px;
+                background: rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                left: ${Math.random() * 100}%;
+                top: 100vh;
+                pointer-events: none;
+                animation: floatUp ${Math.random() * 3 + 4}s linear infinite;
+            `;
+            
+            document.body.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, 7000);
+        }
+
+        // Create particles periodically
+        setInterval(createFloatingParticle, 3000);
+
+        // Add CSS for floating animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes floatUp {
+                0% { 
+                    transform: translateY(0) rotate(0deg); 
+                    opacity: 1; 
+                }
+                100% { 
+                    transform: translateY(-100vh) rotate(360deg); 
+                    opacity: 0; 
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Focus on question input when page loads
+        window.addEventListener('load', function() {
+            document.getElementById('question').focus();
+        });
+    </script>
+</body>
+</html>

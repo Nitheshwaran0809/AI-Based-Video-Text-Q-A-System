@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Player - {{ filename }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .filename {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Video Container */
+        .video-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        /* Custom Video Player */
+        .video-wrapper {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        #videoPlayer {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #000;
+        }
+
+        /* Custom Controls */
+        .video-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .video-wrapper:hover .video-controls {
+            transform: translateY(0);
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .play-btn, .volume-btn, .fullscreen-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .play-btn:hover, .volume-btn:hover, .fullscreen-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .progress-container {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s ease;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .time-display {
+            color: white;
+            font-size: 0.9rem;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .volume-slider {
+            width: 80px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Video Info Panel */
+        .video-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #4ecdc4;
+        }
+
+        .info-card p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        /* Control Buttons */
+        .control-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .control-btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .control-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Speed Control */
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .speed-btn {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .speed-btn:hover, .speed-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #4ecdc4;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #4ecdc4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .video-container {
+                padding: 1rem;
+                margin: 0 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .controls-row {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .volume-container {
+                order: 3;
+                flex-basis: 100%;
+                justify-content: center;
+            }
+
+            .control-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .video-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        /* Picture-in-Picture Button */
+        .pip-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .pip-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎬 Video Player</h1>
+        <div class="filename">Now Playing: {{ filename if filename else 'sample-video.mp4' }}</div>
+    </div>
+
+    <div class="video-container">
+        <div class="video-wrapper">
+            <video id="videoPlayer" preload="metadata">
+                <source src="{{ url_for('static', filename='uploads/' + filename) if filename else 'sample-video.mp4' }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            
+            <div class="loading-spinner" id="loadingSpinner"></div>
+            
+            <div class="video-controls" id="videoControls">
+                <div class="controls-row">
+                    <button class="play-btn" id="playBtn">▶️</button>
+                    
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    
+                    <div class="time-display" id="timeDisplay">00:00 / 00:00</div>
+                </div>
+                
+                <div class="controls-row">
+                    <button class="volume-btn" id="volumeBtn">🔊</button>
+                    
+                    <div class="volume-container">
+                        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="100">
+                    </div>
+                    
+                    <div class="speed-control">
+                        <span style="font-size: 0.8rem; opacity: 0.8;">Speed:</span>
+                        <button class="speed-btn" data-speed="0.5">0.5x</button>
+                        <button class="speed-btn active" data-speed="1">1x</button>
+                        <button class="speed-btn" data-speed="1.25">1.25x</button>
+                        <button class="speed-btn" data-speed="1.5">1.5x</button>
+                        <button class="speed-btn" data-speed="2">2x</button>
+                    </div>
+                    
+                    <button class="pip-btn" id="pipBtn">📺</button>
+                    <button class="fullscreen-btn" id="fullscreenBtn">⛶</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="video-info">
+            <div class="info-card">
+                <h3>📹 Video Details</h3>
+                <p id="videoDetails">Loading video information...</p>
+            </div>
+            <div class="info-card">
+                <h3>⏱️ Duration</h3>
+                <p id="videoDuration">--:--</p>
+            </div>
+            <div class="info-card">
+                <h3>📊 Quality</h3>
+                <p id="videoQuality">Detecting...</p>
+            </div>
+            <div class="info-card">
+                <h3>🎵 Audio</h3>
+                <p id="audioInfo">Analyzing...</p>
+            </div>
+        </div>
+
+        <div class="control-buttons">
+            <button class="control-btn" onclick="skipTime(-10)">⏪ 10s</button>
+            <button class="control-btn" onclick="skipTime(10)">10s ⏩</button>
+            <button class="control-btn" onclick="resetVideo()">🔄 Restart</button>
+            <button class="control-btn" onclick="toggleLoop()">🔁 Loop</button>
+            <button class="control-btn" onclick="downloadVideo()">💾 Download</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Video player elements
+        const video = document.getElementById('videoPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const volumeBtn = document.getElementById('volumeBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const pipBtn = document.getElementById('pipBtn');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const videoControls = document.getElementById('videoControls');
+
+        // State variables
+        let isPlaying = false;
+        let isLooping = false;
+        let currentVolume = 1;
+
+        // Initialize video player
+        function initializePlayer() {
+            const startTime = parseFloat("{{ start if start else 0 }}");
+            
+            video.addEventListener('loadedmetadata', () => {
+                video.currentTime = startTime;
+                updateVideoInfo();
+            });
+
+            video.addEventListener('loadstart', () => {
+                loadingSpinner.style.display = 'block';
+            });
+
+            video.addEventListener('canplay', () => {
+                loadingSpinner.style.display = 'none';
+            });
+
+            video.addEventListener('timeupdate', updateProgress);
+            video.addEventListener('ended', handleVideoEnd);
+            
+            // Control event listeners
+            playBtn.addEventListener('click', togglePlay);
+            progressContainer.addEventListener('click', setProgress);
+            volumeSlider.addEventListener('input', setVolume);
+            volumeBtn.addEventListener('click', toggleMute);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+            pipBtn.addEventListener('click', togglePictureInPicture);
+
+            // Speed control
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.addEventListener('click', () => setPlaybackSpeed(btn));
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboard);
+        }
+
+        // Play/pause functionality
+        function togglePlay() {
+            if (video.paused) {
+                video.play();
+                playBtn.innerHTML = '⏸️';
+                isPlaying = true;
+            } else {
+                video.pause();
+                playBtn.innerHTML = '▶️';
+                isPlaying = false;
+            }
+        }
+
+        // Progress bar update
+        function updateProgress() {
+            const progress = (video.currentTime / video.duration) * 100;
+            progressBar.style.width = progress + '%';
+            
+            const currentMinutes = Math.floor(video.currentTime / 60);
+            const currentSeconds = Math.floor(video.currentTime % 60);
+            const durationMinutes = Math.floor(video.duration / 60);
+            const durationSeconds = Math.floor(video.duration % 60);
+            
+            timeDisplay.textContent = 
+                `${currentMinutes.toString().padStart(2, '0')}:${currentSeconds.toString().padStart(2, '0')} / ${durationMinutes.toString().padStart(2, '0')}:${durationSeconds.toString().padStart(2, '0')}`;
+        }
+
+        // Set progress
+        function setProgress(e) {
+            const rect = progressContainer.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            video.currentTime = pos * video.duration;
+        }
+
+        // Volume control
+        function setVolume() {
+            video.volume = volumeSlider.value / 100;
+            currentVolume = video.volume;
+            updateVolumeIcon();
+        }
+
+        function toggleMute() {
+            if (video.volume > 0) {
+                currentVolume = video.volume;
+                video.volume = 0;
+                volumeSlider.value = 0;
+            } else {
+                video.volume = currentVolume;
+                volumeSlider.value = currentVolume * 100;
+            }
+            updateVolumeIcon();
+        }
+
+        function updateVolumeIcon() {
+            if (video.volume === 0) {
+                volumeBtn.innerHTML = '🔇';
+            } else if (video.volume < 0.5) {
+                volumeBtn.innerHTML = '🔉';
+            } else {
+                volumeBtn.innerHTML = '🔊';
+            }
+        }
+
+        // Fullscreen functionality
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                video.requestFullscreen().catch(err => {
+                    showToast('Fullscreen not supported');
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Picture-in-Picture
+        function togglePictureInPicture() {
+            if (document.pictureInPictureElement) {
+                document.exitPictureInPicture();
+            } else {
+                video.requestPictureInPicture().catch(err => {
+                    showToast('Picture-in-Picture not supported');
+                });
+            }
+        }
+
+        // Playback speed control
+        function setPlaybackSpeed(btn) {
+            document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            video.playbackRate = parseFloat(btn.dataset.speed);
+            showToast(`Speed set to ${btn.dataset.speed}x`);
+        }
+
+        // Skip time
+        function skipTime(seconds) {
+            video.currentTime += seconds;
+            showToast(`${seconds > 0 ? 'Forward' : 'Backward'} ${Math.abs(seconds)}s`);
+        }
+
+        // Reset video
+        function resetVideo() {
+            video.currentTime = 0;
+            showToast('Video restarted');
+        }
+
+        // Toggle loop
+        function toggleLoop() {
+            isLooping = !isLooping;
+            video.loop = isLooping;
+            showToast(`Loop ${isLooping ? 'enabled' : 'disabled'}`);
+        }
+
+        // Download video
+        function downloadVideo() {
+            const link = document.createElement('a');
+            link.href = video.src;
+            link.download = '{{ filename if filename else "video.mp4" }}';
+            link.click();
+            showToast('Download started');
+        }
+
+        // Handle video end
+        function handleVideoEnd() {
+            playBtn.innerHTML = '▶️';
+            isPlaying = false;
+            if (!isLooping) {
+                showToast('Video finished');
+            }
+        }
+
+        // Keyboard shortcuts
+        function handleKeyboard(e) {
+            switch(e.code) {
+                case 'Space':
+                    e.preventDefault();
+                    togglePlay();
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    skipTime(-10);
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    skipTime(10);
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    volumeSlider.value = Math.min(100, parseInt(volumeSlider.value) + 10);
+                    setVolume();
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    volumeSlider.value = Math.max(0, parseInt(volumeSlider.value) - 10);
+                    setVolume();
+                    break;
+                case 'KeyF':
+                    e.preventDefault();
+                    toggleFullscreen();
+                    break;
+                case 'KeyM':
+                    e.preventDefault();
+                    toggleMute();
+                    break;
+            }
+        }
+
+        // Update video information
+        function updateVideoInfo() {
+            const duration = video.duration;
+            const minutes = Math.floor(duration / 60);
+            const seconds = Math.floor(duration % 60);
+            
+            document.getElementById('videoDuration').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            document.getElementById('videoDetails').textContent = 
+                `Resolution: ${video.videoWidth}x${video.videoHeight}`;
+            
+            document.getElementById('videoQuality').textContent = 
+                video.videoHeight >= 1080 ? 'HD (1080p+)' : 
+                video.videoHeight >= 720 ? 'HD (720p)' : 'SD';
+            
+            document.getElementById('audioInfo').textContent = 
+                video.audioTracks && video.audioTracks.length > 0 ? 'Available' : 'No audio detected';
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize player when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initializePlayer);
+
+        // Handle video wrapper hover
+        const videoWrapper = document.querySelector('.video-wrapper');
+        let hideControlsTimeout;
+
+        videoWrapper.addEventListener('mouseenter', () => {
+            clearTimeout(hideControlsTimeout);
+        });
+
+        videoWrapper.addEventListener('mouseleave', () => {
+            if (isPlaying) {
+                hideControlsTimeout = setTimeout(() => {
+                    // Controls will hide via CSS
+                }, 3000);
+            }
+        });
+
+        // Show controls when video is clicked
+        video.addEventListener('click', togglePlay);
+    </script>
+</body>
+</html>
